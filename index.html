@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Background Remover</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 30px;
+      background: #f7f7f7;
+    }
+    h2 {
+      color: #333;
+    }
+    input, button {
+      margin: 10px;
+      padding: 10px;
+    }
+    img {
+      max-width: 400px;
+      margin-top: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <h2>Image Background Remover</h2>
+
+  <input type="file" id="fileInput" accept="image/*" />
+  <button id="uploadBtn">Remove Background</button>
+
+  <div id="output"></div>
+
+  <script>
+    document.getElementById("uploadBtn").addEventListener("click", async () => {
+        const fileInput = document.getElementById("fileInput");
+        const outputDiv = document.getElementById("output");
+
+        if (!fileInput.files.length) {
+            alert("Please select an image file first!");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+
+        outputDiv.innerHTML = "⏳ Processing...";
+
+        try {
+            const response = await fetch(
+                "https://shocking-spooky-coffin-g4r79wqrg7p93v755-8000.app.github.dev/remove-bg",
+                {
+                    method: "POST",
+                    body: formData,
+                }
+            );
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: `HTTP error! Status: ${response.status}` }));
+                throw new Error(errorData.error || errorData.message || `HTTP error! Status: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const imageUrl = URL.createObjectURL(blob);
+            outputDiv.innerHTML = `
+                <h3>✅ Background Removed!</h3>
+                <img src="${imageUrl}" alt="Result" />
+                <br />
+                <a href="${imageUrl}" download="output.png">⬇️ Download Image</a>
+            `;
+        } catch (err) {
+            console.error(err);
+            outputDiv.innerHTML = `<p style="color:red;">❌ Error: ${err.message}</p>`;
+        }
+    });
+</script>
+</body>
+</html>
